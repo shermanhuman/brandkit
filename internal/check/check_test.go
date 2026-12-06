@@ -371,3 +371,41 @@ func TestBreakdownArc(t *testing.T) {
 		}
 	}
 }
+
+// TestExtraColors: an extra colour needs a lowercase name that isn't a
+// DaisyUI colour and a colour token, and every theme names the same ones.
+func TestExtraColors(t *testing.T) {
+	cases := map[string]struct{ sem, night, want string }{
+		"role name": {`"primary": "{color.accent}"`, "", `extra colour "primary" needs a lowercase name`},
+		"bad name":  {`"Tag": "{color.accent}"`, "", `extra colour "Tag" needs a lowercase name`},
+		"not color": {`"tag": "{radius.box}"`, "", "extra colour tag: {radius.box} is a dimension, not a color"},
+		"mismatch":  {`"tag": "{color.accent}"`, `"tag2": "{color.info}"`, "extra colours [tag] differ from theme night's [tag tag2]"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			dir := copyDir(t, filepath.Join("..", "..", "testdata", "brands", "base"))
+			tok := filepath.Join(dir, "tokens")
+			edit(t, filepath.Join(tok, "semantic.tokens.json"), `"radius-selector": "{radius.selector}",`,
+				`"extraColors": {`+tc.sem+`}, "radius-selector": "{radius.selector}",`)
+			if tc.night != "" {
+				edit(t, filepath.Join(tok, "night.tokens.json"), `"$description": "Fixture base brand: night roles (the default).",`,
+					`"$description": "Fixture base brand: night roles (the default).",
+  "$extensions": {"com.mapleset.daisyui": {"extraColors": {`+tc.night+`}}},`)
+			}
+			b, err := brand.Load(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, f := range Brand(b) {
+				if f.Rule == "daisyui" && f.Severity == "error" {
+					got = append(got, f.Message)
+					if strings.Contains(f.Message, tc.want) {
+						return
+					}
+				}
+			}
+			t.Errorf("no daisyui error containing %q in %v", tc.want, got)
+		})
+	}
+}

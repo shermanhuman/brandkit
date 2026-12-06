@@ -59,7 +59,7 @@ Its **Brand assets** section lists every file under the `install` entries except
 
 **Token extensions** (in a token file's root `$extensions`, merged across files like tokens):
 
-- `com.mapleset.daisyui` maps each DaisyUI variable to a token: `colors` (`base-100` … `error-content`, all 20), `radius-selector`, `radius-field`, `radius-box`, `size-selector`, `size-field`, `border`, `depth`, `noise`. Values are `"{token.path}"` or literals.
+- `com.mapleset.daisyui` maps each DaisyUI variable to a token: `colors` (`base-100` … `error-content`, all 20), `radius-selector`, `radius-field`, `radius-box`, `size-selector`, `size-field`, `border`, `depth`, `noise`. Values are `"{token.path}"` or literals. Optional `extraColors` maps a name to a colour token for a colour DaisyUI has no role for (`"space-teal": "{color.space.teal}"`); both theme forms write it as `--color-<name>` with each theme's value, so a page reads `var(--color-space-teal)`. Names are lowercase (`a-z`, `0-9`, `-`) and not a DaisyUI colour, and every theme names the same ones. Declare their contrast pairs under `com.mapleset.brand`'s `contrast` like any other colour.
 - `com.mapleset.brand` holds the rules `check`, `lint` and the README read:
   - `shadows` (`none` bans them);
   - `mark` and `lockup` (one per theme), `clearSpace` (`ratio`, `of`, `note`);

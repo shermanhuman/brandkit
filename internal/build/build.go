@@ -330,6 +330,9 @@ var DaisyRoles = []string{"base-100", "base-200", "base-300", "base-content",
 // DaisyShape are the non-colour variables, in DaisyUI's order.
 var DaisyShape = []string{"radius-selector", "radius-field", "radius-box", "size-selector", "size-field", "border", "depth", "noise"}
 
+// extraName is an extra colour's name: the custom property is --color-<name>.
+var extraName = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
+
 // DaisyTheme is one theme's DaisyUI variables, in order.
 type DaisyTheme struct {
 	Theme *brand.Theme
@@ -371,8 +374,27 @@ func DaisyVars(th *brand.Theme, format string) (*DaisyTheme, error) {
 		}
 		dt.Vars = append(dt.Vars, brand.Decl{Name: k, Value: s})
 	}
+	// Extra colours: named colours DaisyUI has no role for, written as
+	// --color-<name> beside the roles so a page can read them per theme.
+	extra := ext.Object("extraColors")
+	if v, ok := ext.Get("extraColors"); ok && extra == nil {
+		return nil, fmt.Errorf("theme %s: DaisyUI extraColors is %v; map each name to a colour token", th.Name, v)
+	}
+	if extra != nil {
+		for _, k := range extra.Keys {
+			if !extraName.MatchString(k) || slices.Contains(DaisyRoles, k) {
+				return nil, fmt.Errorf("theme %s: extra colour %q needs a lowercase name (a-z, 0-9, -) that isn't a DaisyUI colour", th.Name, k)
+			}
+			v, _ := extra.Get(k)
+			s, err := daisyValue(th, v, "color", format)
+			if err != nil {
+				return nil, fmt.Errorf("theme %s: extra colour %s: %w", th.Name, k, err)
+			}
+			dt.Vars = append(dt.Vars, brand.Decl{Name: "color-" + k, Value: s})
+		}
+	}
 	for _, k := range ext.Keys {
-		if k != "colors" && !slices.Contains(DaisyShape, k) {
+		if k != "colors" && k != "extraColors" && !slices.Contains(DaisyShape, k) {
 			return nil, fmt.Errorf("theme %s: unknown DaisyUI setting %s", th.Name, k)
 		}
 	}
