@@ -171,9 +171,21 @@ func inGamut(o *dtcg.Object) bool {
 }
 
 func (c *checker) daisy(r *brand.Rules) {
-	for _, th := range c.b.Themes {
+	var first []string
+	for i, th := range c.b.Themes {
 		if _, err := build.DaisyVars(th, "hex"); err != nil {
 			c.add("daisyui", "error", th.Name, "%v", err)
+		}
+		// Every theme names the same extra colours, or one theme's value
+		// shows through in another (the default theme's block is :root).
+		var names []string
+		if x := th.Tokens.Extensions.Object(brand.ExtDaisyUI).Object("extraColors"); x != nil {
+			names = x.Keys
+		}
+		if i == 0 {
+			first = names
+		} else if !slices.Equal(names, first) {
+			c.add("daisyui", "error", th.Name, "extra colours %v differ from theme %s's %v", names, c.b.Themes[0].Name, first)
 		}
 	}
 }
