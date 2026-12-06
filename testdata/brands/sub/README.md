@@ -181,7 +181,7 @@ Twelve common icons from the set (Lucide 1.79.0), in each theme's text colour (`
 
 Common names: [`lucide-house`](https://lucide.dev/icons/house), [`lucide-search`](https://lucide.dev/icons/search), [`lucide-settings`](https://lucide.dev/icons/settings), [`lucide-circle-alert`](https://lucide.dev/icons/circle-alert).
 
-`brandkit lint` rule R9 flags icons from another set and hand-drawn inline SVG paths in templates.
+`brandkit lint` rule R9 flags icons from another set and hand-drawn inline SVG paths in templates. A chart drawn from data passes when its `<svg>` has `role="img"` and a non-empty `aria-label` or `aria-labelledby`.
 
 ## Components
 

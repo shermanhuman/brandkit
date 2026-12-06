@@ -564,7 +564,7 @@ func (s *sheet) icons() error {
 		}
 		s.p(".\n\n")
 	}
-	s.p("`brandkit lint` rule R9 flags icons from another set and hand-drawn inline SVG paths in templates.\n\n")
+	s.p("`brandkit lint` rule R9 flags icons from another set and hand-drawn inline SVG paths in templates. A chart drawn from data passes when its `<svg>` has `role=\"img\"` and a non-empty `aria-label` or `aria-labelledby`.\n\n")
 	return nil
 }
 

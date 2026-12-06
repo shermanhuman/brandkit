@@ -637,6 +637,33 @@ func attrValue(data []byte, i int) (string, int) {
 
 var tagNameRe = regexp.MustCompile(`^<([\w.:-]+)`)
 
+// chart reports whether an <svg> element is marked as a chart drawn from
+// data: its opening tag has role="img" and a non-empty aria-label or
+// aria-labelledby. R9 lets those through; icons come from the brand's set.
+func chart(svg []byte) bool {
+	img, label := false, false
+	for pos := len("<svg"); pos < len(svg); {
+		m := attrRe.FindSubmatchIndex(svg[pos:])
+		if m == nil || bytes.IndexByte(svg[pos:pos+m[4]], '>') >= 0 {
+			break // past the opening tag
+		}
+		name := strings.ToLower(string(svg[pos+m[2] : pos+m[3]]))
+		val, end := attrValue(svg, pos+m[4])
+		val = strings.TrimSpace(val)
+		if svg[pos+m[4]] == '{' {
+			val = strings.Trim(val, `"' `)
+		}
+		switch name {
+		case "role":
+			img = strings.EqualFold(val, "img")
+		case "aria-label", "aria-labelledby":
+			label = label || val != ""
+		}
+		pos = end
+	}
+	return img && label
+}
+
 // tagAt names the tag an attribute at off belongs to: the nearest tag
 // start before off whose attributes run up to off without closing. A < in
 // an earlier attribute ({@n < 3}) or template action (<%= … %>) isn't one.
@@ -712,7 +739,7 @@ func (l *linter) markup(data []byte, base int) {
 		l.css(data[m[2]:m[3]], base+m[2], inCSS)
 	}
 	for _, m := range svgRe.FindAllIndex(data, -1) {
-		if l.cfg.IconSet != "" && pathRe.Match(data[m[0]:m[1]]) {
+		if l.cfg.IconSet != "" && pathRe.Match(data[m[0]:m[1]]) && !chart(data[m[0]:m[1]]) {
 			l.add(base+m[0], "R9", "error", "<svg>", "inline SVG drawing in a template; use the brand's %s icons", l.cfg.IconSet)
 		}
 	}
