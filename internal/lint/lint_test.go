@@ -51,6 +51,10 @@ var want = map[string]int{
 	// An icon tag with a < inside an earlier attribute; an icon attribute
 	// other than name (F2-m3).
 	"R9/fail-attrs.heex": 2,
+	// An SVG marked as a chart (role="img" with aria-label or
+	// aria-labelledby) passes; without the role, without a label, or with
+	// an empty one it is still flagged.
+	"R9/fail-chart.heex": 5,
 	// Smooth corners on a marketing page (site/**) of a brand with pixel
 	// corners there. The same files under app/ are product UI and pass.
 	"R10/site/fail.html":             7,
